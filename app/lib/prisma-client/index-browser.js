@@ -127,7 +127,8 @@ exports.Prisma.MenuScalarFieldEnum = {
   creatorName: 'creatorName',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  isLocked: 'isLocked'
+  isLocked: 'isLocked',
+  shippingFee: 'shippingFee'
 };
 
 exports.Prisma.MenuItemScalarFieldEnum = {
@@ -135,6 +136,7 @@ exports.Prisma.MenuItemScalarFieldEnum = {
   menuId: 'menuId',
   name: 'name',
   notes: 'notes',
+  price: 'price',
   maxQuantity: 'maxQuantity',
   isArchived: 'isArchived',
   sortOrder: 'sortOrder'

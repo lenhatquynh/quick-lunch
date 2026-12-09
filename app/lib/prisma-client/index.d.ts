@@ -1110,8 +1110,18 @@ export namespace Prisma {
 
   export type AggregateMenu = {
     _count: MenuCountAggregateOutputType | null
+    _avg: MenuAvgAggregateOutputType | null
+    _sum: MenuSumAggregateOutputType | null
     _min: MenuMinAggregateOutputType | null
     _max: MenuMaxAggregateOutputType | null
+  }
+
+  export type MenuAvgAggregateOutputType = {
+    shippingFee: number | null
+  }
+
+  export type MenuSumAggregateOutputType = {
+    shippingFee: number | null
   }
 
   export type MenuMinAggregateOutputType = {
@@ -1121,6 +1131,7 @@ export namespace Prisma {
     createdAt: Date | null
     updatedAt: Date | null
     isLocked: boolean | null
+    shippingFee: number | null
   }
 
   export type MenuMaxAggregateOutputType = {
@@ -1130,6 +1141,7 @@ export namespace Prisma {
     createdAt: Date | null
     updatedAt: Date | null
     isLocked: boolean | null
+    shippingFee: number | null
   }
 
   export type MenuCountAggregateOutputType = {
@@ -1139,9 +1151,18 @@ export namespace Prisma {
     createdAt: number
     updatedAt: number
     isLocked: number
+    shippingFee: number
     _all: number
   }
 
+
+  export type MenuAvgAggregateInputType = {
+    shippingFee?: true
+  }
+
+  export type MenuSumAggregateInputType = {
+    shippingFee?: true
+  }
 
   export type MenuMinAggregateInputType = {
     id?: true
@@ -1150,6 +1171,7 @@ export namespace Prisma {
     createdAt?: true
     updatedAt?: true
     isLocked?: true
+    shippingFee?: true
   }
 
   export type MenuMaxAggregateInputType = {
@@ -1159,6 +1181,7 @@ export namespace Prisma {
     createdAt?: true
     updatedAt?: true
     isLocked?: true
+    shippingFee?: true
   }
 
   export type MenuCountAggregateInputType = {
@@ -1168,6 +1191,7 @@ export namespace Prisma {
     createdAt?: true
     updatedAt?: true
     isLocked?: true
+    shippingFee?: true
     _all?: true
   }
 
@@ -1209,6 +1233,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: MenuAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: MenuSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: MenuMinAggregateInputType
@@ -1239,6 +1275,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: MenuCountAggregateInputType | true
+    _avg?: MenuAvgAggregateInputType
+    _sum?: MenuSumAggregateInputType
     _min?: MenuMinAggregateInputType
     _max?: MenuMaxAggregateInputType
   }
@@ -1250,7 +1288,10 @@ export namespace Prisma {
     createdAt: Date
     updatedAt: Date
     isLocked: boolean
+    shippingFee: number | null
     _count: MenuCountAggregateOutputType | null
+    _avg: MenuAvgAggregateOutputType | null
+    _sum: MenuSumAggregateOutputType | null
     _min: MenuMinAggregateOutputType | null
     _max: MenuMaxAggregateOutputType | null
   }
@@ -1276,6 +1317,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     isLocked?: boolean
+    shippingFee?: boolean
     items?: boolean | Menu$itemsArgs<ExtArgs>
     _count?: boolean | MenuCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["menu"]>
@@ -1287,6 +1329,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     isLocked?: boolean
+    shippingFee?: boolean
   }, ExtArgs["result"]["menu"]>
 
   export type MenuSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -1296,6 +1339,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     isLocked?: boolean
+    shippingFee?: boolean
   }, ExtArgs["result"]["menu"]>
 
   export type MenuSelectScalar = {
@@ -1305,9 +1349,10 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     isLocked?: boolean
+    shippingFee?: boolean
   }
 
-  export type MenuOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "date" | "creatorName" | "createdAt" | "updatedAt" | "isLocked", ExtArgs["result"]["menu"]>
+  export type MenuOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "date" | "creatorName" | "createdAt" | "updatedAt" | "isLocked" | "shippingFee", ExtArgs["result"]["menu"]>
   export type MenuInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     items?: boolean | Menu$itemsArgs<ExtArgs>
     _count?: boolean | MenuCountOutputTypeDefaultArgs<ExtArgs>
@@ -1327,6 +1372,10 @@ export namespace Prisma {
       createdAt: Date
       updatedAt: Date
       isLocked: boolean
+      /**
+       * Tổng tiền ship của đơn (VNĐ). null = chưa nhập
+       */
+      shippingFee: number | null
     }, ExtArgs["result"]["menu"]>
     composites: {}
   }
@@ -1757,6 +1806,7 @@ export namespace Prisma {
     readonly createdAt: FieldRef<"Menu", 'DateTime'>
     readonly updatedAt: FieldRef<"Menu", 'DateTime'>
     readonly isLocked: FieldRef<"Menu", 'Boolean'>
+    readonly shippingFee: FieldRef<"Menu", 'Int'>
   }
     
 
@@ -2200,11 +2250,13 @@ export namespace Prisma {
   }
 
   export type MenuItemAvgAggregateOutputType = {
+    price: number | null
     maxQuantity: number | null
     sortOrder: number | null
   }
 
   export type MenuItemSumAggregateOutputType = {
+    price: number | null
     maxQuantity: number | null
     sortOrder: number | null
   }
@@ -2214,6 +2266,7 @@ export namespace Prisma {
     menuId: string | null
     name: string | null
     notes: string | null
+    price: number | null
     maxQuantity: number | null
     isArchived: boolean | null
     sortOrder: number | null
@@ -2224,6 +2277,7 @@ export namespace Prisma {
     menuId: string | null
     name: string | null
     notes: string | null
+    price: number | null
     maxQuantity: number | null
     isArchived: boolean | null
     sortOrder: number | null
@@ -2234,6 +2288,7 @@ export namespace Prisma {
     menuId: number
     name: number
     notes: number
+    price: number
     maxQuantity: number
     isArchived: number
     sortOrder: number
@@ -2242,11 +2297,13 @@ export namespace Prisma {
 
 
   export type MenuItemAvgAggregateInputType = {
+    price?: true
     maxQuantity?: true
     sortOrder?: true
   }
 
   export type MenuItemSumAggregateInputType = {
+    price?: true
     maxQuantity?: true
     sortOrder?: true
   }
@@ -2256,6 +2313,7 @@ export namespace Prisma {
     menuId?: true
     name?: true
     notes?: true
+    price?: true
     maxQuantity?: true
     isArchived?: true
     sortOrder?: true
@@ -2266,6 +2324,7 @@ export namespace Prisma {
     menuId?: true
     name?: true
     notes?: true
+    price?: true
     maxQuantity?: true
     isArchived?: true
     sortOrder?: true
@@ -2276,6 +2335,7 @@ export namespace Prisma {
     menuId?: true
     name?: true
     notes?: true
+    price?: true
     maxQuantity?: true
     isArchived?: true
     sortOrder?: true
@@ -2373,6 +2433,7 @@ export namespace Prisma {
     menuId: string
     name: string
     notes: string | null
+    price: number | null
     maxQuantity: number | null
     isArchived: boolean
     sortOrder: number
@@ -2402,6 +2463,7 @@ export namespace Prisma {
     menuId?: boolean
     name?: boolean
     notes?: boolean
+    price?: boolean
     maxQuantity?: boolean
     isArchived?: boolean
     sortOrder?: boolean
@@ -2415,6 +2477,7 @@ export namespace Prisma {
     menuId?: boolean
     name?: boolean
     notes?: boolean
+    price?: boolean
     maxQuantity?: boolean
     isArchived?: boolean
     sortOrder?: boolean
@@ -2426,6 +2489,7 @@ export namespace Prisma {
     menuId?: boolean
     name?: boolean
     notes?: boolean
+    price?: boolean
     maxQuantity?: boolean
     isArchived?: boolean
     sortOrder?: boolean
@@ -2437,12 +2501,13 @@ export namespace Prisma {
     menuId?: boolean
     name?: boolean
     notes?: boolean
+    price?: boolean
     maxQuantity?: boolean
     isArchived?: boolean
     sortOrder?: boolean
   }
 
-  export type MenuItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "menuId" | "name" | "notes" | "maxQuantity" | "isArchived" | "sortOrder", ExtArgs["result"]["menuItem"]>
+  export type MenuItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "menuId" | "name" | "notes" | "price" | "maxQuantity" | "isArchived" | "sortOrder", ExtArgs["result"]["menuItem"]>
   export type MenuItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     menu?: boolean | MenuDefaultArgs<ExtArgs>
     selections?: boolean | MenuItem$selectionsArgs<ExtArgs>
@@ -2466,6 +2531,10 @@ export namespace Prisma {
       menuId: string
       name: string
       notes: string | null
+      /**
+       * Giá mỗi phần (VNĐ). null = chưa nhập giá
+       */
+      price: number | null
       /**
        * Số lượng tối đa được chọn. null = không giới hạn
        */
@@ -2904,6 +2973,7 @@ export namespace Prisma {
     readonly menuId: FieldRef<"MenuItem", 'String'>
     readonly name: FieldRef<"MenuItem", 'String'>
     readonly notes: FieldRef<"MenuItem", 'String'>
+    readonly price: FieldRef<"MenuItem", 'Int'>
     readonly maxQuantity: FieldRef<"MenuItem", 'Int'>
     readonly isArchived: FieldRef<"MenuItem", 'Boolean'>
     readonly sortOrder: FieldRef<"MenuItem", 'Int'>
@@ -4452,7 +4522,8 @@ export namespace Prisma {
     creatorName: 'creatorName',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
-    isLocked: 'isLocked'
+    isLocked: 'isLocked',
+    shippingFee: 'shippingFee'
   };
 
   export type MenuScalarFieldEnum = (typeof MenuScalarFieldEnum)[keyof typeof MenuScalarFieldEnum]
@@ -4463,6 +4534,7 @@ export namespace Prisma {
     menuId: 'menuId',
     name: 'name',
     notes: 'notes',
+    price: 'price',
     maxQuantity: 'maxQuantity',
     isArchived: 'isArchived',
     sortOrder: 'sortOrder'
@@ -4589,6 +4661,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Menu"> | Date | string
     updatedAt?: DateTimeFilter<"Menu"> | Date | string
     isLocked?: BoolFilter<"Menu"> | boolean
+    shippingFee?: IntNullableFilter<"Menu"> | number | null
     items?: MenuItemListRelationFilter
   }
 
@@ -4599,6 +4672,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     isLocked?: SortOrder
+    shippingFee?: SortOrderInput | SortOrder
     items?: MenuItemOrderByRelationAggregateInput
   }
 
@@ -4612,6 +4686,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Menu"> | Date | string
     updatedAt?: DateTimeFilter<"Menu"> | Date | string
     isLocked?: BoolFilter<"Menu"> | boolean
+    shippingFee?: IntNullableFilter<"Menu"> | number | null
     items?: MenuItemListRelationFilter
   }, "id">
 
@@ -4622,9 +4697,12 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     isLocked?: SortOrder
+    shippingFee?: SortOrderInput | SortOrder
     _count?: MenuCountOrderByAggregateInput
+    _avg?: MenuAvgOrderByAggregateInput
     _max?: MenuMaxOrderByAggregateInput
     _min?: MenuMinOrderByAggregateInput
+    _sum?: MenuSumOrderByAggregateInput
   }
 
   export type MenuScalarWhereWithAggregatesInput = {
@@ -4637,6 +4715,7 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"Menu"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Menu"> | Date | string
     isLocked?: BoolWithAggregatesFilter<"Menu"> | boolean
+    shippingFee?: IntNullableWithAggregatesFilter<"Menu"> | number | null
   }
 
   export type MenuItemWhereInput = {
@@ -4647,6 +4726,7 @@ export namespace Prisma {
     menuId?: StringFilter<"MenuItem"> | string
     name?: StringFilter<"MenuItem"> | string
     notes?: StringNullableFilter<"MenuItem"> | string | null
+    price?: IntNullableFilter<"MenuItem"> | number | null
     maxQuantity?: IntNullableFilter<"MenuItem"> | number | null
     isArchived?: BoolFilter<"MenuItem"> | boolean
     sortOrder?: IntFilter<"MenuItem"> | number
@@ -4659,6 +4739,7 @@ export namespace Prisma {
     menuId?: SortOrder
     name?: SortOrder
     notes?: SortOrderInput | SortOrder
+    price?: SortOrderInput | SortOrder
     maxQuantity?: SortOrderInput | SortOrder
     isArchived?: SortOrder
     sortOrder?: SortOrder
@@ -4674,6 +4755,7 @@ export namespace Prisma {
     menuId?: StringFilter<"MenuItem"> | string
     name?: StringFilter<"MenuItem"> | string
     notes?: StringNullableFilter<"MenuItem"> | string | null
+    price?: IntNullableFilter<"MenuItem"> | number | null
     maxQuantity?: IntNullableFilter<"MenuItem"> | number | null
     isArchived?: BoolFilter<"MenuItem"> | boolean
     sortOrder?: IntFilter<"MenuItem"> | number
@@ -4686,6 +4768,7 @@ export namespace Prisma {
     menuId?: SortOrder
     name?: SortOrder
     notes?: SortOrderInput | SortOrder
+    price?: SortOrderInput | SortOrder
     maxQuantity?: SortOrderInput | SortOrder
     isArchived?: SortOrder
     sortOrder?: SortOrder
@@ -4704,6 +4787,7 @@ export namespace Prisma {
     menuId?: StringWithAggregatesFilter<"MenuItem"> | string
     name?: StringWithAggregatesFilter<"MenuItem"> | string
     notes?: StringNullableWithAggregatesFilter<"MenuItem"> | string | null
+    price?: IntNullableWithAggregatesFilter<"MenuItem"> | number | null
     maxQuantity?: IntNullableWithAggregatesFilter<"MenuItem"> | number | null
     isArchived?: BoolWithAggregatesFilter<"MenuItem"> | boolean
     sortOrder?: IntWithAggregatesFilter<"MenuItem"> | number
@@ -4781,6 +4865,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     isLocked?: boolean
+    shippingFee?: number | null
     items?: MenuItemCreateNestedManyWithoutMenuInput
   }
 
@@ -4791,6 +4876,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     isLocked?: boolean
+    shippingFee?: number | null
     items?: MenuItemUncheckedCreateNestedManyWithoutMenuInput
   }
 
@@ -4801,6 +4887,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     isLocked?: BoolFieldUpdateOperationsInput | boolean
+    shippingFee?: NullableIntFieldUpdateOperationsInput | number | null
     items?: MenuItemUpdateManyWithoutMenuNestedInput
   }
 
@@ -4811,6 +4898,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     isLocked?: BoolFieldUpdateOperationsInput | boolean
+    shippingFee?: NullableIntFieldUpdateOperationsInput | number | null
     items?: MenuItemUncheckedUpdateManyWithoutMenuNestedInput
   }
 
@@ -4821,6 +4909,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     isLocked?: boolean
+    shippingFee?: number | null
   }
 
   export type MenuUpdateManyMutationInput = {
@@ -4830,6 +4919,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     isLocked?: BoolFieldUpdateOperationsInput | boolean
+    shippingFee?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type MenuUncheckedUpdateManyInput = {
@@ -4839,12 +4929,14 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     isLocked?: BoolFieldUpdateOperationsInput | boolean
+    shippingFee?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type MenuItemCreateInput = {
     id?: string
     name: string
     notes?: string | null
+    price?: number | null
     maxQuantity?: number | null
     isArchived?: boolean
     sortOrder?: number
@@ -4857,6 +4949,7 @@ export namespace Prisma {
     menuId: string
     name: string
     notes?: string | null
+    price?: number | null
     maxQuantity?: number | null
     isArchived?: boolean
     sortOrder?: number
@@ -4867,6 +4960,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: NullableIntFieldUpdateOperationsInput | number | null
     maxQuantity?: NullableIntFieldUpdateOperationsInput | number | null
     isArchived?: BoolFieldUpdateOperationsInput | boolean
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -4879,6 +4973,7 @@ export namespace Prisma {
     menuId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: NullableIntFieldUpdateOperationsInput | number | null
     maxQuantity?: NullableIntFieldUpdateOperationsInput | number | null
     isArchived?: BoolFieldUpdateOperationsInput | boolean
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -4890,6 +4985,7 @@ export namespace Prisma {
     menuId: string
     name: string
     notes?: string | null
+    price?: number | null
     maxQuantity?: number | null
     isArchived?: boolean
     sortOrder?: number
@@ -4899,6 +4995,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: NullableIntFieldUpdateOperationsInput | number | null
     maxQuantity?: NullableIntFieldUpdateOperationsInput | number | null
     isArchived?: BoolFieldUpdateOperationsInput | boolean
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -4909,6 +5006,7 @@ export namespace Prisma {
     menuId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: NullableIntFieldUpdateOperationsInput | number | null
     maxQuantity?: NullableIntFieldUpdateOperationsInput | number | null
     isArchived?: BoolFieldUpdateOperationsInput | boolean
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -5014,10 +5112,26 @@ export namespace Prisma {
     not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
+  export type IntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
   export type MenuItemListRelationFilter = {
     every?: MenuItemWhereInput
     some?: MenuItemWhereInput
     none?: MenuItemWhereInput
+  }
+
+  export type SortOrderInput = {
+    sort: SortOrder
+    nulls?: NullsOrder
   }
 
   export type MenuItemOrderByRelationAggregateInput = {
@@ -5031,6 +5145,11 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     isLocked?: SortOrder
+    shippingFee?: SortOrder
+  }
+
+  export type MenuAvgOrderByAggregateInput = {
+    shippingFee?: SortOrder
   }
 
   export type MenuMaxOrderByAggregateInput = {
@@ -5040,6 +5159,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     isLocked?: SortOrder
+    shippingFee?: SortOrder
   }
 
   export type MenuMinOrderByAggregateInput = {
@@ -5049,6 +5169,11 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     isLocked?: SortOrder
+    shippingFee?: SortOrder
+  }
+
+  export type MenuSumOrderByAggregateInput = {
+    shippingFee?: SortOrder
   }
 
   export type StringWithAggregatesFilter<$PrismaModel = never> = {
@@ -5091,6 +5216,22 @@ export namespace Prisma {
     _max?: NestedBoolFilter<$PrismaModel>
   }
 
+  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
   export type StringNullableFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel> | null
     in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
@@ -5104,17 +5245,6 @@ export namespace Prisma {
     endsWith?: string | StringFieldRefInput<$PrismaModel>
     mode?: QueryMode
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
-  }
-
-  export type IntNullableFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
   export type IntFilter<$PrismaModel = never> = {
@@ -5139,11 +5269,6 @@ export namespace Prisma {
     none?: SelectionWhereInput
   }
 
-  export type SortOrderInput = {
-    sort: SortOrder
-    nulls?: NullsOrder
-  }
-
   export type SelectionOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -5153,12 +5278,14 @@ export namespace Prisma {
     menuId?: SortOrder
     name?: SortOrder
     notes?: SortOrder
+    price?: SortOrder
     maxQuantity?: SortOrder
     isArchived?: SortOrder
     sortOrder?: SortOrder
   }
 
   export type MenuItemAvgOrderByAggregateInput = {
+    price?: SortOrder
     maxQuantity?: SortOrder
     sortOrder?: SortOrder
   }
@@ -5168,6 +5295,7 @@ export namespace Prisma {
     menuId?: SortOrder
     name?: SortOrder
     notes?: SortOrder
+    price?: SortOrder
     maxQuantity?: SortOrder
     isArchived?: SortOrder
     sortOrder?: SortOrder
@@ -5178,12 +5306,14 @@ export namespace Prisma {
     menuId?: SortOrder
     name?: SortOrder
     notes?: SortOrder
+    price?: SortOrder
     maxQuantity?: SortOrder
     isArchived?: SortOrder
     sortOrder?: SortOrder
   }
 
   export type MenuItemSumOrderByAggregateInput = {
+    price?: SortOrder
     maxQuantity?: SortOrder
     sortOrder?: SortOrder
   }
@@ -5204,22 +5334,6 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedStringNullableFilter<$PrismaModel>
     _max?: NestedStringNullableFilter<$PrismaModel>
-  }
-
-  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedIntNullableFilter<$PrismaModel>
-    _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
   export type IntWithAggregatesFilter<$PrismaModel = never> = {
@@ -5324,6 +5438,14 @@ export namespace Prisma {
     set?: boolean
   }
 
+  export type NullableIntFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
   export type MenuItemUpdateManyWithoutMenuNestedInput = {
     create?: XOR<MenuItemCreateWithoutMenuInput, MenuItemUncheckedCreateWithoutMenuInput> | MenuItemCreateWithoutMenuInput[] | MenuItemUncheckedCreateWithoutMenuInput[]
     connectOrCreate?: MenuItemCreateOrConnectWithoutMenuInput | MenuItemCreateOrConnectWithoutMenuInput[]
@@ -5374,14 +5496,6 @@ export namespace Prisma {
 
   export type NullableStringFieldUpdateOperationsInput = {
     set?: string | null
-  }
-
-  export type NullableIntFieldUpdateOperationsInput = {
-    set?: number | null
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
   }
 
   export type IntFieldUpdateOperationsInput = {
@@ -5476,6 +5590,17 @@ export namespace Prisma {
     not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
+  export type NestedIntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
   export type NestedStringWithAggregatesFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -5526,48 +5651,6 @@ export namespace Prisma {
     _max?: NestedBoolFilter<$PrismaModel>
   }
 
-  export type NestedStringNullableFilter<$PrismaModel = never> = {
-    equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
-    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
-    lt?: string | StringFieldRefInput<$PrismaModel>
-    lte?: string | StringFieldRefInput<$PrismaModel>
-    gt?: string | StringFieldRefInput<$PrismaModel>
-    gte?: string | StringFieldRefInput<$PrismaModel>
-    contains?: string | StringFieldRefInput<$PrismaModel>
-    startsWith?: string | StringFieldRefInput<$PrismaModel>
-    endsWith?: string | StringFieldRefInput<$PrismaModel>
-    not?: NestedStringNullableFilter<$PrismaModel> | string | null
-  }
-
-  export type NestedIntNullableFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableFilter<$PrismaModel> | number | null
-  }
-
-  export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
-    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
-    lt?: string | StringFieldRefInput<$PrismaModel>
-    lte?: string | StringFieldRefInput<$PrismaModel>
-    gt?: string | StringFieldRefInput<$PrismaModel>
-    gte?: string | StringFieldRefInput<$PrismaModel>
-    contains?: string | StringFieldRefInput<$PrismaModel>
-    startsWith?: string | StringFieldRefInput<$PrismaModel>
-    endsWith?: string | StringFieldRefInput<$PrismaModel>
-    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedStringNullableFilter<$PrismaModel>
-    _max?: NestedStringNullableFilter<$PrismaModel>
-  }
-
   export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel> | null
     in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
@@ -5593,6 +5676,37 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type NestedStringNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableFilter<$PrismaModel> | string | null
+  }
+
+  export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
   export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
@@ -5651,6 +5765,7 @@ export namespace Prisma {
     id?: string
     name: string
     notes?: string | null
+    price?: number | null
     maxQuantity?: number | null
     isArchived?: boolean
     sortOrder?: number
@@ -5661,6 +5776,7 @@ export namespace Prisma {
     id?: string
     name: string
     notes?: string | null
+    price?: number | null
     maxQuantity?: number | null
     isArchived?: boolean
     sortOrder?: number
@@ -5701,6 +5817,7 @@ export namespace Prisma {
     menuId?: StringFilter<"MenuItem"> | string
     name?: StringFilter<"MenuItem"> | string
     notes?: StringNullableFilter<"MenuItem"> | string | null
+    price?: IntNullableFilter<"MenuItem"> | number | null
     maxQuantity?: IntNullableFilter<"MenuItem"> | number | null
     isArchived?: BoolFilter<"MenuItem"> | boolean
     sortOrder?: IntFilter<"MenuItem"> | number
@@ -5713,6 +5830,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     isLocked?: boolean
+    shippingFee?: number | null
   }
 
   export type MenuUncheckedCreateWithoutItemsInput = {
@@ -5722,6 +5840,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     isLocked?: boolean
+    shippingFee?: number | null
   }
 
   export type MenuCreateOrConnectWithoutItemsInput = {
@@ -5775,6 +5894,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     isLocked?: BoolFieldUpdateOperationsInput | boolean
+    shippingFee?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type MenuUncheckedUpdateWithoutItemsInput = {
@@ -5784,6 +5904,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     isLocked?: BoolFieldUpdateOperationsInput | boolean
+    shippingFee?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type SelectionUpsertWithWhereUniqueWithoutMenuItemInput = {
@@ -5819,6 +5940,7 @@ export namespace Prisma {
     id?: string
     name: string
     notes?: string | null
+    price?: number | null
     maxQuantity?: number | null
     isArchived?: boolean
     sortOrder?: number
@@ -5830,6 +5952,7 @@ export namespace Prisma {
     menuId: string
     name: string
     notes?: string | null
+    price?: number | null
     maxQuantity?: number | null
     isArchived?: boolean
     sortOrder?: number
@@ -5855,6 +5978,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: NullableIntFieldUpdateOperationsInput | number | null
     maxQuantity?: NullableIntFieldUpdateOperationsInput | number | null
     isArchived?: BoolFieldUpdateOperationsInput | boolean
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -5866,6 +5990,7 @@ export namespace Prisma {
     menuId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: NullableIntFieldUpdateOperationsInput | number | null
     maxQuantity?: NullableIntFieldUpdateOperationsInput | number | null
     isArchived?: BoolFieldUpdateOperationsInput | boolean
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -5875,6 +6000,7 @@ export namespace Prisma {
     id?: string
     name: string
     notes?: string | null
+    price?: number | null
     maxQuantity?: number | null
     isArchived?: boolean
     sortOrder?: number
@@ -5884,6 +6010,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: NullableIntFieldUpdateOperationsInput | number | null
     maxQuantity?: NullableIntFieldUpdateOperationsInput | number | null
     isArchived?: BoolFieldUpdateOperationsInput | boolean
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -5894,6 +6021,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: NullableIntFieldUpdateOperationsInput | number | null
     maxQuantity?: NullableIntFieldUpdateOperationsInput | number | null
     isArchived?: BoolFieldUpdateOperationsInput | boolean
     sortOrder?: IntFieldUpdateOperationsInput | number
@@ -5904,6 +6032,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: NullableIntFieldUpdateOperationsInput | number | null
     maxQuantity?: NullableIntFieldUpdateOperationsInput | number | null
     isArchived?: BoolFieldUpdateOperationsInput | boolean
     sortOrder?: IntFieldUpdateOperationsInput | number

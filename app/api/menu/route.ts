@@ -50,9 +50,13 @@ export async function POST(request: Request) {
         creatorName,
         items: {
           create: items.map(
-            (item: { name: string; notes?: string; maxQuantity?: number | null }, index: number) => ({
+            (item: { name: string; notes?: string; price?: number | null; maxQuantity?: number | null }, index: number) => ({
               name: item.name.trim(),
               notes: item.notes || null,
+              price:
+                item.price === null || item.price === undefined
+                  ? null
+                  : Math.max(0, Math.round(Number(item.price))),
               maxQuantity:
                 item.maxQuantity === null || item.maxQuantity === undefined
                   ? null

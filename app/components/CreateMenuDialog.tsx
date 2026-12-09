@@ -16,6 +16,7 @@ import {
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { useUpdateMenu } from "../hooks/useApi";
+import { parseThousands, toThousandsInput } from "../lib/money";
 import type { MenuWithItems } from "../lib/types";
 
 interface CreateMenuDialogProps {
@@ -29,6 +30,7 @@ interface MenuItemInput {
   id?: string;
   name: string;
   notes?: string;
+  price?: number | null;
   maxQuantity?: number | null;
 }
 
@@ -73,6 +75,7 @@ function MenuForm({
               id: item.id,
               name: item.name,
               notes: item.notes || undefined,
+              price: item.price ?? null,
               maxQuantity: item.maxQuantity ?? null,
             }))
       : [{ name: "" }, { name: "" }, { name: "" }],
@@ -102,7 +105,7 @@ function MenuForm({
 
   const handleItemChange = (
     index: number,
-    field: "name" | "notes" | "maxQuantity",
+    field: "name" | "notes" | "price" | "maxQuantity",
     value: string,
   ) => {
     const newItems = [...items];
@@ -110,6 +113,9 @@ function MenuForm({
       newItems[index].name = value;
     } else if (field === "maxQuantity") {
       newItems[index].maxQuantity = value.trim() ? Math.max(1, parseInt(value, 10)) : null;
+    } else if (field === "price") {
+      const parsed = parseThousands(value);
+      newItems[index].price = parsed;
     } else {
       newItems[index].notes = value;
     }
@@ -119,7 +125,22 @@ function MenuForm({
   const parseItemsFromText = (text: string) => {
     const lines = text.split("\n").filter((line) => line.trim());
     return lines.map((line) => {
-      const cleaned = line.replace(/^\d+[\/\.\-\)]\s*/, "").trim();
+      let cleaned = line.replace(/^\d+[\/\.\-\)]\s*/, "").trim();
+      // Hỗ trợ giá dạng "35k", "35", "35.000đ" ở cuối dòng: "Cơm gà 35k"
+      let price: number | null = null;
+      const priceMatch = cleaned.match(/(?:\s|^)(\d+(?:[.,]\d{3})*|\d+(?:[.,]\d+)?)\s*(k|K|đ|d|vnđ|vnd)?\s*$/);
+      if (priceMatch && /\d/.test(priceMatch[1])) {
+        const raw = priceMatch[1];
+        const unit = priceMatch[2];
+        if (unit && /k/i.test(unit)) {
+          price = Math.round(Number(raw.replace(",", ".")) * 1000);
+        } else if (/^\d+[.,]\d{3}$/.test(raw) || Number(raw.replace(/[.,]/g, "")) >= 1000) {
+          price = Number(raw.replace(/[.,]/g, ""));
+        } else {
+          price = Math.round(Number(raw.replace(",", ".")) * 1000);
+        }
+        cleaned = cleaned.slice(0, priceMatch.index).trim();
+      }
       // Hỗ trợ giới hạn số lượng dạng "Tên món x5" hoặc "Tên món (max 5)"
       let maxQuantity: number | null = null;
       let namePart = cleaned;
@@ -132,6 +153,7 @@ function MenuForm({
       return {
         name: parts[0],
         notes: parts.length > 1 ? parts.slice(1).join(" + ") : undefined,
+        price,
         maxQuantity,
       };
     });
@@ -257,6 +279,18 @@ function MenuForm({
               <TextField
                 size="small"
                 type="number"
+                label="Giá (k)"
+                placeholder="VD: 35"
+                value={toThousandsInput(item.price)}
+                onChange={(e) =>
+                  handleItemChange(index, "price", e.target.value)
+                }
+                slotProps={{ htmlInput: { min: 0, step: 0.5 } }}
+                sx={{ width: 110 }}
+              />
+              <TextField
+                size="small"
+                type="number"
                 label="Tối đa"
                 placeholder="∞"
                 value={item.maxQuantity ?? ""}
@@ -325,8 +359,8 @@ function MenuForm({
             color="text.secondary"
             sx={{ mt: 1, display: "block" }}
           >
-            Hỗ trợ: số thứ tự (1/, 1., 1-), ghi chú (+ nước mắm), giới hạn số
-            lượng (x5 hoặc (max 5))
+            Hỗ trợ: số thứ tự (1/, 1., 1-), ghi chú (+ nước mắm), giá theo
+            ngàn đồng (35 hoặc 35k), giới hạn số lượng (x5 hoặc (max 5))
           </Typography>
         </DialogContent>
         <DialogActions>

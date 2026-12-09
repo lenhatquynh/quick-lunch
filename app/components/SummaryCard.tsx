@@ -15,6 +15,7 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
+  TextField,
 } from "@mui/material";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import CheckIcon from "@mui/icons-material/Check";
@@ -22,10 +23,14 @@ import LockOpenIcon from "@mui/icons-material/LockOpen";
 import LockIcon from "@mui/icons-material/Lock";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import type { MenuItemWithSelections, SelectionSummary } from "../lib/types";
+import { formatMoney, parseThousands, toThousandsInput } from "../lib/money";
+import { useUpdateMenu } from "../hooks/useApi";
 
 interface SummaryCardProps {
+  menuId: string;
   items: MenuItemWithSelections[];
   isLocked: boolean;
+  shippingFee: number | null;
   onLockToggle: () => void;
   isLocking: boolean;
 }
@@ -38,15 +43,38 @@ function formatPerson(personName: string, note?: string | null) {
   return trimmed ? `${personName} (${trimmed})` : personName;
 }
 
+/**
+ * Chia tiền ship đều cho mọi người, mỗi phần làm tròn LÊN tới 1k.
+ * VD: 20k cho 3 người -> 7k mỗi người.
+ */
+function splitShipping(fee: number, peopleCount: number) {
+  if (!fee || fee <= 0 || peopleCount <= 0) return 0;
+  return Math.ceil(fee / peopleCount / 1000) * 1000;
+}
+
+/** Số phần của một người cho một món */
+function itemSelectionsByPerson(
+  item: MenuItemWithSelections,
+  personName: string,
+) {
+  return item.selections.filter((s) => s.personName === personName).length;
+}
+
 export default function SummaryCard({
+  menuId,
   items,
   isLocked,
+  shippingFee,
   onLockToggle,
   isLocking,
 }: SummaryCardProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("default");
   const [copied, setCopied] = useState(false);
   const [confirmLockOpen, setConfirmLockOpen] = useState(false);
+  // null = đang hiển thị giá trị từ server; có giá trị = người dùng đang sửa
+  const [shipDraft, setShipDraft] = useState<string | null>(null);
+  const shipInput = shipDraft ?? toThousandsInput(shippingFee);
+  const updateMenu = useUpdateMenu();
 
   const itemSummary: SelectionSummary[] = useMemo(() => {
     return items
@@ -104,6 +132,14 @@ export default function SummaryCard({
           }),
         );
         const totalItems = selections.reduce((acc, s) => acc + s.count, 0);
+        // Tiền cơm của người này = tổng (số phần × giá của từng món)
+        const foodTotal = items
+          .filter((item) => itemSelectionsByPerson(item, personName) > 0)
+          .reduce(
+            (acc, item) =>
+              acc + itemSelectionsByPerson(item, personName) * (item.price ?? 0),
+            0,
+          );
         // Note của người (có thể khác nhau theo từng món)
         const personNotes = Array.from(
           new Set(
@@ -124,11 +160,24 @@ export default function SummaryCard({
           personName,
           selections,
           totalItems,
+          foodTotal,
           notes: personNotes,
         };
       })
       .sort((a, b) => b.totalItems - a.totalItems);
   }, [items]);
+
+  // Tiền ship chia đều theo số người có chọn món
+  const shippingPerPerson = useMemo(
+    () => splitShipping(shippingFee ?? 0, personSummary.length),
+    [shippingFee, personSummary.length],
+  );
+
+  const handleSaveShipping = async () => {
+    const value = parseThousands(shipInput);
+    await updateMenu.mutateAsync({ id: menuId, shippingFee: value });
+    setShipDraft(null);
+  };
 
   const generateText = () => {
     if (viewMode === "default") {
@@ -140,15 +189,18 @@ export default function SummaryCard({
         .join("\n");
     } else {
       return personSummary
-        .map(
-          (person) =>
-            `${formatPerson(person.personName, person.notes.join(", "))}: ${person.selections
-              .map(
-                (s) =>
-                  `${s.count} ${s.itemName}${s.notes ? ` + ${s.notes}` : ""}`,
-              )
-              .join(", ")}`,
-        )
+        .map((person) => {
+          const shipLine =
+            shippingPerPerson > 0 ? ` (+${formatMoney(shippingPerPerson)} ship)` : "";
+          const total = person.foodTotal + shippingPerPerson;
+          const totalLine = person.foodTotal > 0 ? ` → ${formatMoney(total)}` : "";
+          return `${formatPerson(person.personName, person.notes.join(", "))}${shipLine}: ${person.selections
+            .map(
+              (s) =>
+                `${s.count} ${s.itemName}${s.notes ? ` + ${s.notes}` : ""}`,
+            )
+            .join(", ")}${totalLine}`;
+        })
         .join("\n");
     }
   };
@@ -189,6 +241,34 @@ export default function SummaryCard({
         </Box>
 
         <Divider sx={{ my: 2 }} />
+
+        <Box sx={{ display: "flex", gap: 1, alignItems: "flex-start", mb: 2 }}>
+          <TextField
+            size="small"
+            type="number"
+            label="Tiền ship (k)"
+            placeholder="VD: 20"
+            value={shipInput}
+            onChange={(e) => setShipDraft(e.target.value)}
+            slotProps={{ htmlInput: { min: 0, step: 0.5 } }}
+            sx={{ flex: 1 }}
+          />
+          <Button
+            variant="outlined"
+            onClick={handleSaveShipping}
+            disabled={updateMenu.isPending}
+            sx={{ mt: 0.25 }}
+          >
+            Lưu
+          </Button>
+        </Box>
+
+        {shippingPerPerson > 0 && (
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Ship {formatMoney(shippingFee ?? 0)} chia {personSummary.length} người
+            → mỗi người <strong>+{formatMoney(shippingPerPerson)}</strong>
+          </Typography>
+        )}
 
         {itemSummary.length === 0 ? (
           <Box
@@ -284,6 +364,16 @@ export default function SummaryCard({
                     }}
                   >
                     {person.personName}
+                    {shippingPerPerson > 0 && (
+                      <Typography
+                        component="span"
+                        variant="caption"
+                        color="success.main"
+                        sx={{ fontWeight: "normal", ml: 0.5 }}
+                      >
+                        +{formatMoney(shippingPerPerson)} ship
+                      </Typography>
+                    )}
                     {person.notes.length > 0 && (
                       <Typography
                         component="span"
@@ -304,6 +394,14 @@ export default function SummaryCard({
                       )
                       .join(", ")}
                   </Typography>
+                  {person.foodTotal > 0 && (
+                    <Typography variant="caption" color="text.secondary">
+                      Món ăn {formatMoney(person.foodTotal)}
+                      {shippingPerPerson > 0 &&
+                        ` + ship ${formatMoney(shippingPerPerson)}`}{" "}
+                      = <strong>{formatMoney(person.foodTotal + shippingPerPerson)}</strong>
+                    </Typography>
+                  )}
                 </Box>
               ))
             )}

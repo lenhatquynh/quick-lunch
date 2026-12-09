@@ -16,6 +16,7 @@ import {
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 import type { MenuItemWithSelections } from '../lib/types';
+import { formatMoney } from '../lib/money';
 
 interface SelectItemDialogProps {
   open: boolean;
@@ -181,6 +182,11 @@ export default function SelectItemDialog({
                         {item.notes && (
                           <Typography variant="caption" color="text.secondary">
                             + {item.notes}
+                          </Typography>
+                        )}
+                        {item.price !== null && (
+                          <Typography variant="caption" color="text.secondary">
+                            · {formatMoney(item.price)}
                           </Typography>
                         )}
                         <Chip

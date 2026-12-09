@@ -260,8 +260,10 @@ export default function MenuDetailPage() {
         </Grid>
         <Grid size={{ xs: 12, md: 4 }}>
           <SummaryCard
+            menuId={menu.id}
             items={menu.items}
             isLocked={menu.isLocked}
+            shippingFee={menu.shippingFee}
             onLockToggle={handleLockToggle}
             isLocking={updateMenu.isPending}
           />

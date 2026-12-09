@@ -36,7 +36,7 @@ export async function PUT(request: Request, { params }: { params: Params }) {
   try {
     const { id } = await params;
     const body = await request.json();
-    const { isLocked, items } = body;
+    const { isLocked, items, shippingFee } = body;
 
     const existingMenu = await prisma.menu.findUnique({
       where: { id },
@@ -46,7 +46,11 @@ export async function PUT(request: Request, { params }: { params: Params }) {
       return NextResponse.json({ error: 'Menu not found' }, { status: 404 });
     }
 
-    if (existingMenu.isLocked) {
+    // Tiền ship được phép sửa cả khi đơn đã chốt; các thay đổi khác thì không.
+    const hasShippingFee = shippingFee !== undefined;
+    const changesLockedContent = isLocked !== undefined || items !== undefined;
+
+    if (existingMenu.isLocked && changesLockedContent) {
       return NextResponse.json(
         { error: 'Cannot update a locked menu. Create a new menu instead.' },
         { status: 403 }
@@ -55,10 +59,12 @@ export async function PUT(request: Request, { params }: { params: Params }) {
 
     const updateData: {
       isLocked?: boolean;
+      shippingFee?: number | null;
       items?: {
         create: {
           name: string;
           notes: string | null;
+          price: number | null;
           maxQuantity: number | null;
           sortOrder: number;
         }[];
@@ -67,6 +73,14 @@ export async function PUT(request: Request, { params }: { params: Params }) {
 
     if (typeof isLocked === 'boolean') {
       updateData.isLocked = isLocked;
+    }
+
+    if (hasShippingFee) {
+      const fee = Number(shippingFee);
+      updateData.shippingFee =
+        shippingFee === null || Number.isNaN(fee)
+          ? null
+          : Math.max(0, Math.round(fee));
     }
 
     if (items && Array.isArray(items)) {
@@ -99,6 +113,10 @@ export async function PUT(request: Request, { params }: { params: Params }) {
           newItem.maxQuantity === null || newItem.maxQuantity === undefined
             ? null
             : Math.max(1, Math.floor(Number(newItem.maxQuantity)));
+        const price =
+          newItem.price === null || newItem.price === undefined
+            ? null
+            : Math.max(0, Math.round(Number(newItem.price)));
 
         // Match by id first, then by name (case-insensitive)
         const existingItem =
@@ -114,6 +132,7 @@ export async function PUT(request: Request, { params }: { params: Params }) {
               data: {
                 name: newItem.name.trim(),
                 notes: newItem.notes || null,
+                price,
                 maxQuantity,
                 sortOrder: index,
                 isArchived: false,
@@ -128,6 +147,7 @@ export async function PUT(request: Request, { params }: { params: Params }) {
                 menuId: id,
                 name: newItem.name.trim(),
                 notes: newItem.notes || null,
+                price,
                 maxQuantity,
                 sortOrder: index,
               },

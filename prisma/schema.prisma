@@ -16,6 +16,8 @@ model Menu {
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
   isLocked    Boolean     @default(false)
+  /// Tổng tiền ship của đơn (VNĐ). null = chưa nhập
+  shippingFee Int?
   items       MenuItem[]
 
   @@index([date])
@@ -26,6 +28,8 @@ model MenuItem {
   menuId   String
   name     String
   notes    String?
+  /// Giá mỗi phần (VNĐ). null = chưa nhập giá
+  price    Int?
   /// Số lượng tối đa được chọn. null = không giới hạn
   maxQuantity Int?
   /// Món đã bị gỡ khỏi menu nhưng vẫn giữ lựa chọn của người dùng

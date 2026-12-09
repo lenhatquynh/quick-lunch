@@ -53,12 +53,14 @@ export function useUpdateMenu() {
       id,
       items,
       isLocked,
+      shippingFee,
     }: {
       id: string;
-      items?: { id?: string; name: string; notes?: string; maxQuantity?: number | null }[];
+      items?: { id?: string; name: string; notes?: string; price?: number | null; maxQuantity?: number | null }[];
       isLocked?: boolean;
+      shippingFee?: number | null;
     }) => {
-      const { data } = await api.put(`/menu/${id}`, { items, isLocked });
+      const { data } = await api.put(`/menu/${id}`, { items, isLocked, shippingFee });
       return data;
     },
     onSuccess: () => {

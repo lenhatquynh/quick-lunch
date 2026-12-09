@@ -16,6 +16,7 @@ import {
 import EditIcon from '@mui/icons-material/Edit';
 import LockIcon from '@mui/icons-material/Lock';
 import type { MenuWithItems } from '../lib/types';
+import { formatMoney } from '../lib/money';
 
 interface MenuCardProps {
   menu: MenuWithItems;
@@ -87,6 +88,15 @@ export default function MenuCard({ menu, onEdit, isLoading }: MenuCardProps) {
                           color="text.secondary"
                         >
                           + {item.notes}
+                        </Typography>
+                      )}
+                      {item.price !== null && (
+                        <Typography
+                          component="span"
+                          variant="body2"
+                          color="text.secondary"
+                        >
+                          · {formatMoney(item.price)}
                         </Typography>
                       )}
                       {item.maxQuantity !== null && (

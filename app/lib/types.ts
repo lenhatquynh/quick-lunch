@@ -2,6 +2,7 @@ export type MenuItemWithSelections = {
   id: string;
   name: string;
   notes: string | null;
+  price: number | null;
   maxQuantity: number | null;
   isArchived: boolean;
   sortOrder: number;
@@ -19,6 +20,7 @@ export type MenuWithItems = {
   date: string;
   creatorName: string;
   isLocked: boolean;
+  shippingFee: number | null;
   items: MenuItemWithSelections[];
 };
 
@@ -26,6 +28,7 @@ export type MenuItemInput = {
   id?: string;
   name: string;
   notes?: string;
+  price?: number | null;
   maxQuantity?: number | null;
 };
 
