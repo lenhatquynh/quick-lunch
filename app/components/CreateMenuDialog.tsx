@@ -45,7 +45,7 @@ export default function CreateMenuDialog({
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
       <DialogTitle>{isEditMode ? "Sửa Menu" : "Tạo Menu Mới"}</DialogTitle>
-      <DialogContent>
+      <DialogContent sx={{ px: { xs: 2, sm: 3 } }}>
         <MenuForm
           key={`menu-form-${open}`}
           editMenu={editMenu}
@@ -250,13 +250,18 @@ function MenuForm({
 
       <Paper
         variant="outlined"
-        sx={{ p: 2, maxHeight: 300, overflow: "auto" }}
+        sx={{ p: { xs: 1, sm: 2 }, maxHeight: 300, overflow: "auto" }}
       >
         <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
           {items.map((item, index) => (
             <Box
               key={index}
-              sx={{ display: "flex", gap: 1, alignItems: "flex-start" }}
+              sx={{
+                display: "flex",
+                gap: 1,
+                alignItems: "flex-start",
+                flexWrap: { xs: "wrap", sm: "nowrap" },
+              }}
             >
               <TextField
                 size="small"
@@ -265,7 +270,7 @@ function MenuForm({
                 onChange={(e) =>
                   handleItemChange(index, "name", e.target.value)
                 }
-                sx={{ flex: 2 }}
+                sx={{ flex: { xs: "1 1 100%", sm: 2 }, minWidth: 0 }}
               />
               <TextField
                 size="small"
@@ -274,7 +279,7 @@ function MenuForm({
                 onChange={(e) =>
                   handleItemChange(index, "notes", e.target.value)
                 }
-                sx={{ flex: 1 }}
+                sx={{ flex: { xs: "1 1 100%", sm: 1 }, minWidth: 0 }}
               />
               <TextField
                 size="small"
@@ -286,7 +291,7 @@ function MenuForm({
                   handleItemChange(index, "price", e.target.value)
                 }
                 slotProps={{ htmlInput: { min: 0, step: 0.5 } }}
-                sx={{ width: 110 }}
+                sx={{ width: { xs: "calc(50% - 28px)", sm: 110 }, flexShrink: 0 }}
               />
               <TextField
                 size="small"
@@ -298,12 +303,13 @@ function MenuForm({
                   handleItemChange(index, "maxQuantity", e.target.value)
                 }
                 slotProps={{ htmlInput: { min: 1 } }}
-                sx={{ width: 90 }}
+                sx={{ width: { xs: "calc(50% - 28px)", sm: 90 }, flexShrink: 0 }}
               />
               <IconButton
                 size="small"
                 onClick={() => handleRemoveItem(index)}
                 disabled={items.length <= 1}
+                sx={{ flexShrink: 0 }}
               >
                 <DeleteIcon fontSize="small" />
               </IconButton>
